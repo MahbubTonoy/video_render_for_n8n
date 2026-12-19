@@ -11,6 +11,7 @@ from pathlib import Path
 import shutil
 import subprocess
 from typing import Any
+from voiceover import make_voiceover
 from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageFilter, features
 
 ROOT = Path(__file__).resolve().parent
@@ -202,6 +203,7 @@ def render(payload: dict[str, Any], workdir: Path) -> dict[str, Any]:
     bg.save(workdir / "background.png")
     frame_count = duration * FPS // 5
     scene_seconds = frame_count / FPS
+    narration, provider = make_voiceover(payload["scenes"], scene_seconds, workdir)
     for i, scene in enumerate(payload["scenes"]):
         fg = make_overlay(payload, scene, i, width, height)
         fg_path = workdir / f"foreground-{i}.png"
@@ -225,22 +227,23 @@ def render(payload: dict[str, Any], workdir: Path) -> dict[str, Any]:
         run_command(args)
     (workdir / "concat.txt").write_text("".join(f"file 'scene-{i}.mp4'\n" for i in range(5)))
     output = workdir / "reel.mp4"
-    # Silent AAC track: no voice cloning, paid speech API, or copyrighted soundtrack.
+    # Attach scene-aligned narration.
     run_command(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "1", "-i", str(workdir/"concat.txt"),
-                 "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000", "-map", "0:v:0", "-map", "1:a:0",
+                 "-i", str(narration), "-map", "0:v:0", "-map", "1:a:0",
                  "-c:v", "copy", "-c:a", "aac", "-b:a", "96k", "-t", str(duration), "-shortest", "-movflags", "+faststart", str(output)])
     probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration,size:stream=codec_name,width,height,pix_fmt,r_frame_rate", "-of", "json", str(output)], capture_output=True, text=True, check=True)
     metadata = json.loads(probe.stdout)
     actual = float(metadata["format"]["duration"])
     if abs(actual-duration) > .15 or actual > 60.2:
         raise RuntimeError("Rendered duration failed validation.")
-    metadata.update({"duration_seconds": actual, "file_size": output.stat().st_size, "width": width, "height": height, "audio": "silent"})
+    metadata.update({"duration_seconds": actual, "file_size": output.stat().st_size, "width": width, "height": height, "audio": "voiceover", "tts_provider": provider})
     (workdir / "metadata.json").write_text(json.dumps(metadata, indent=2))
     # Keep only final deliverables; no long-lived copies of base64/image inputs.
     for p in workdir.glob("foreground-*.png"): p.unlink()
     for p in workdir.glob("scene-*.mp4"): p.unlink()
     (workdir/"background.png").unlink()
     (workdir/"concat.txt").unlink()
+    narration.unlink()
     return metadata
 
 if __name__ == "__main__":

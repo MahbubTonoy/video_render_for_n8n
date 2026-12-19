@@ -45,8 +45,8 @@ async function execute(name,input,c=context()){
  result=await execute('Publishing Gate',{data:1},context({mode:'production',settings:{...settings,publish_enabled:true},state:{reels:[{day:story.post_day,key:'other'}]}}));ok(result.length===0,'duplicate day guard');
  await rejects(()=>execute('Check Settings',{...settings,duration_seconds:1800}),/15–60/);
  ok((await execute('Check Settings',settings)).length===1,'settings valid');
- await rejects(()=>execute('Inspect Render Status',{status:'done',metadata:{duration_seconds:1800,width:720,height:1280}}),/validation/);
- ok((await execute('Inspect Render Status',{status:'done',metadata:{duration_seconds:30,width:720,height:1280}}))[0].json.ready,'valid render');
+ await rejects(()=>execute('Inspect Render Status',{status:'done',metadata:{audio:"voiceover",duration_seconds:1800,width:720,height:1280}}),/validation/);
+ ok((await execute('Inspect Render Status',{status:'done',metadata:{audio:"voiceover",duration_seconds:30,width:720,height:1280}}))[0].json.ready,'valid render');
  await rejects(()=>execute('Inspect Render Status',{status:'rendering'},context({index:89})),/polling/);
  await rejects(()=>execute('Attach Reel Bytes',{video_id:'12345',upload_url:'https://evil.example/video-upload/12345'}),/unknown host/);
  ok((await execute('Attach Reel Bytes',{video_id:'12345',upload_url:'https://rupload.facebook.com/video-upload/v26.0/12345'})).length===1,'valid Meta upload');

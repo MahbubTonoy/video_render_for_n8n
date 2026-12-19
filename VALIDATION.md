@@ -37,3 +37,6 @@ python tests/test_renderer.py
 ```
 
 Rendering locally also needs FFmpeg, ffprobe, Noto Sans Bengali, Noto Sans and RAQM support. The supplied Dockerfile installs the runtime dependencies; no font binaries are distributed in this kit.
+
+## Voiceover upgrade
+See VOICEOVER_UPGRADE.md for the new validation results; earlier silent-video results below/above refer to the original version.

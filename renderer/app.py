@@ -1,4 +1,4 @@
-"""Authenticated asynchronous renderer API. One job at a time; no outbound requests."""
+"""Authenticated asynchronous renderer API. One job at a time; optional online speech synthesis."""
 from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
@@ -29,6 +29,7 @@ class Scene(BaseModel):
     model_config = ConfigDict(extra="forbid")
     heading: str = Field(min_length=1, max_length=85)
     body: str = Field(min_length=1, max_length=155)
+    narration: str = Field(default="", max_length=155)
 
 class Job(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -50,7 +51,7 @@ async def lifespan(app: FastAPI):
     # Free hosting is ephemeral; unfinished jobs never masquerade as complete.
     yield
 
-app = FastAPI(title="Mahbub Tonoy Reels Renderer", version="1.0.0", lifespan=lifespan, docs_url=None, redoc_url=None)
+app = FastAPI(title="Mahbub Tonoy Reels Renderer", version="1.1.0", lifespan=lifespan, docs_url=None, redoc_url=None)
 
 def authenticate(authorization: str | None) -> None:
     expected = "Bearer " + API_KEY
@@ -82,7 +83,7 @@ def public(job_id: str) -> dict:
 
 @app.get("/health")
 def health():
-    return {"ok": True, "renderer": "mahbub-tonoy-reels", "version": "1.0.0", "max_seconds": 60}
+    return {"ok": True, "renderer": "mahbub-tonoy-reels", "version": "1.1.0", "max_seconds": 60}
 
 @app.post("/jobs", status_code=202)
 async def create_job(request: Request, authorization: Annotated[str | None, Header()] = None):

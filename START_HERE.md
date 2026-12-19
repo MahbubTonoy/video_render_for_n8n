@@ -21,7 +21,7 @@ You specified a maximum length of 30 minutes. This implementation makes **30-sec
 
 Five scenes, 9:16 portrait, 720 × 1280 pixels by default, 30 fps, H.264 MP4, properly rendered Bangla headings and short supporting lines. The background gently moves, text enters and scenes fade. Set `video_width=1080` only after testing your renderer's resources.
 
-**This version is silent.** It includes a silent AAC audio track, not a Bangla voiceover or music. It does not use copyrighted background music, scraped voices or a paid TTS API. On-screen scene text is not speech transcription.
+**This version includes Bangla narration.** See VOICEOVER_UPGRADE.md for deployment, provider choice and limitations. No music is added.
 
 ## Brand and editorial rules
 
@@ -72,7 +72,7 @@ https://YOUR-SERVICE.onrender.com
 Open its `/health` path in your browser. A correct response includes:
 
 ```json
-{"ok":true,"renderer":"mahbub-tonoy-reels","version":"1.0.0","max_seconds":60}
+{"ok":true,"renderer":"mahbub-tonoy-reels","version":"1.1.0","max_seconds":60}
 ```
 
 If the dashboard does not offer a Free service for your account, do not buy a plan for this workflow. The alternative is running the supplied Docker container on a computer or server you already have, described below.
@@ -241,7 +241,7 @@ The existing image automation remains independent. Both will target 7:00 AM unle
 
 ## Limits you should know
 
-No voiceover, music, long-form 30-minute rendering, Instagram publishing, YouTube publishing or TikTok publishing is included. The resulting MP4 can be reused manually on other platforms subject to their requirements.
+No music, long-form 30-minute rendering, Instagram publishing, YouTube publishing or TikTok publishing is included. The resulting MP4 can be reused manually on other platforms subject to their requirements.
 
 Duplicate protection is best effort: it uses n8n static data, saved after successful active executions, not manual tests. It is not a transaction or an exactly-once guarantee. Running duplicate workflow copies, simultaneous executions, token failures or uncertain network responses needs manual inspection. Only confirmed published Reels are added to the normal history. The API's publication confirmation does not by itself prove that every viewer can see the post; check Page visibility during your live test.
 
