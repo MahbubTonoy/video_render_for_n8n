@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: mahbub-tonoy-reels-renderer
+    runtime: docker
+    plan: free
+    dockerContext: ./renderer
+    dockerfilePath: ./renderer/Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: RENDER_API_KEY
+        generateValue: true
